@@ -1,0 +1,126 @@
+package com.example.voterapp.data
+
+import android.content.Context
+import android.widget.Toast
+import androidx.lifecycle.ViewModel
+import androidx.navigation.NavController
+import com.example.voterapp.models.VoterModel
+import com.example.voterapp.navigation.ROUTE_DASHBOARD
+import com.example.voterapp.navigation.ROUTE_LOGIN
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.FirebaseDatabase
+
+class AuthViewModel:ViewModel() {
+    private val auth: FirebaseAuth = FirebaseAuth.getInstance()
+    fun signup(
+        fullname: String,
+        phonenumber: String,
+        email: String,
+        password: String,
+        confirmpassword: String,
+        navController: NavController,
+        context: Context
+    ) {
+        if (fullname.isBlank() || phonenumber.isBlank() || email.isBlank() || password.isBlank() || confirmpassword.isBlank()) {
+            Toast.makeText(context, "Please fill all the fields", Toast.LENGTH_LONG).show()
+            return
+        }
+        if (password != confirmpassword) {
+            Toast.makeText(context, "Password does not match", Toast.LENGTH_LONG).show()
+            return
+        }
+        auth.createUserWithEmailAndPassword(email, password).addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                val voterId = auth.currentUser?.uid ?: ""
+                val voter = VoterModel(
+                    fullname = fullname,
+                    phonenumber = phonenumber,
+                    email = email,
+                    voterId = voterId
+                )
+
+                saveUserToDatabase(voter, navController, context)
+            } else {
+                Toast.makeText(
+                    context,
+                    task.exception?.message ?: "Registration failed",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+
+    private fun saveUserToDatabase(
+        voter: VoterModel,
+        navController: NavController,
+        context: Context
+    ) {
+        val dbRef = FirebaseDatabase.getInstance().getReference("Voter/${voter.voterId}")
+        dbRef.setValue(voter).addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                Toast.makeText(context, "User Registered successfully", Toast.LENGTH_LONG).show()
+                navController.navigate(ROUTE_LOGIN) {
+                    popUpTo(id = 0)
+                }
+
+            } else {
+                Toast.makeText(context, "User not registered", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    fun loginWithIdentifier(
+        identifier: String,
+        password: String,
+        navController: NavController,
+        context: Context
+    ) {
+        if (identifier.isBlank() || (password.isBlank())
+        ) {
+            Toast.makeText(context, "Email and password required", Toast.LENGTH_LONG).show()
+            return
+        }
+//            check if its an email
+        if (android.util.Patterns.EMAIL_ADDRESS.matcher(identifier).matches()) {
+            auth.signInWithEmailAndPassword(identifier, password).addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    Toast.makeText(context, "Login successful", Toast.LENGTH_LONG).show()
+                    navController.navigate(ROUTE_DASHBOARD) {
+                        popUpTo(id = 0)
+                    }
+                }
+
+            }
+
+        }else{
+            val dbRef = FirebaseDatabase.getInstance().getReference("Voter")
+            dbRef.get().addOnSuccessListener { dataSnapshot ->
+                var matchedEmail :String? =null
+                for (userSnapshot in dataSnapshot.children){
+                    val userPhone = userSnapshot.child("Phone number").getValue(String::class.java)
+                    val userEmail = userSnapshot.child("Email").getValue(String::class.java)
+                    if (userPhone ==identifier){
+                        matchedEmail = userEmail
+                        break
+                    }
+                }
+                if (matchedEmail != null){
+                    auth.signInWithEmailAndPassword(matchedEmail,password)
+                        .addOnCompleteListener{
+                            task ->
+                            if (task.isSuccessful){
+                                Toast.makeText(context,"Login successful",Toast.LENGTH_LONG).show()
+                            }else{
+                                Toast.makeText(context,"Login failed ${task.exception?.message}",Toast.LENGTH_LONG).show()
+                            }
+                        }
+                }else{
+                    Toast.makeText(context,"No user found with this phone number",Toast.LENGTH_LONG).show()
+                }
+            }.addOnFailureListener{
+                Toast.makeText(context,"Database error:${it.message}",Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+}
+
