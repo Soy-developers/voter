@@ -1,6 +1,7 @@
 package com.example.voterapp.ui.theme.screens.register
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -55,12 +57,19 @@ fun registerScreen (navController: NavController){
     val authViewModel: AuthViewModel = viewModel()
     var email by remember { mutableStateOf("") }
 
-    Box(){
-        Image(painter = painterResource(id = R.drawable.logo),
-            contentDescription = "register background",
-            contentScale = ContentScale.FillBounds
-        )
-    }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFF2E7D32), // Top - Dark Green
+                        Color(0xFF66BB6A), // Middle - Medium Green
+                        Color(0xFFC8E6C9)  // Bottom - Light Green
+                    )
+                )
+            )
+    )
     Column (modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally

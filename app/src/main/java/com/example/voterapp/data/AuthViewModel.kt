@@ -110,6 +110,9 @@ class AuthViewModel:ViewModel() {
                             task ->
                             if (task.isSuccessful){
                                 Toast.makeText(context,"Login successful",Toast.LENGTH_LONG).show()
+                                navController.navigate(ROUTE_DASHBOARD) {
+                                    popUpTo(id = 0)
+                                }
                             }else{
                                 Toast.makeText(context,"Login failed ${task.exception?.message}",Toast.LENGTH_LONG).show()
                             }
