@@ -17,7 +17,7 @@ import com.example.voterapp.ui.theme.screens.voter.VoterListScreen
 import com.example.voterapp.ui.theme.screens.voter.VoterListScreen
 
 @Composable
-fun AppNavHost(navController: NavHostController = rememberNavController(), startDestination:String= ROUTE_DASHBOARD){
+fun AppNavHost(navController: NavHostController = rememberNavController(), startDestination:String= ROUTE_REGISTER){
     NavHost(navController=navController, startDestination = startDestination){
         composable(ROUTE_REGISTER) { registerScreen(navController) }
         composable(ROUTE_LOGIN) { loginScreen(navController) }

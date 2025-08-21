@@ -5,8 +5,10 @@ data class Voter1(
     val fullname: String? = null,
     val idnumber: String? = null,
     val nationality: String? = null,
+    var pollingstation: String? = null,
     val phonenumber: String? = null,
     val age: String? = null,
     val imageUrl: String? = null,
+    var email: String? = null,
 
 )

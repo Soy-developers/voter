@@ -76,6 +76,7 @@ fun UpdateVoterScreen(navController: NavController,voterId:String){
     var fullname by remember { mutableStateOf(voter!!.fullname?:"") }
     var idnumber by remember { mutableStateOf(voter!!.idnumber?:"") }
     var nationality by remember { mutableStateOf(voter!!.nationality?:"") }
+    var pollingstation by remember { mutableStateOf(voter!!.pollingstation?:"") }
     var phonenumber by remember { mutableStateOf(voter!!.phonenumber?:"") }
     var age by remember { mutableStateOf(voter!!.age?:"") }
     val imageUri = remember { mutableStateOf<Uri?>(null) }
@@ -133,8 +134,18 @@ fun UpdateVoterScreen(navController: NavController,voterId:String){
             leadingIcon = { Icon(Icons.Default.LocationOn, contentDescription = "Location icon") },
             modifier = Modifier.fillMaxWidth(0.8f)
 
+        )
+
+        OutlinedTextField(value = pollingstation,
+            onValueChange = {pollingstation=it},
+            label = { Text("Enter Polling Station", ) },
+            textStyle = TextStyle(color = Color.Blue),
+            placeholder = {Text("Please enter Polling Station",)},
+            leadingIcon = { Icon(Icons.Default.LocationOn, contentDescription = "Location icon") },
+            modifier = Modifier.fillMaxWidth(0.8f)
 
         )
+
         OutlinedTextField(value = phonenumber,
             onValueChange = {phonenumber=it},
             label = { Text("Enter phone number", ) },
@@ -150,7 +161,7 @@ fun UpdateVoterScreen(navController: NavController,voterId:String){
             label = { Text("Enter your age", ) },
             textStyle = TextStyle(color = Color.Blue),
             placeholder = {Text("Please enter your age",)},
-            leadingIcon = { Icon(Icons.Default.Person, contentDescription = "Person icon") },
+            leadingIcon = { Icon(Icons.Default.Info, contentDescription = "Info icon") },
             modifier = Modifier.fillMaxWidth(0.8f),
 
             )
@@ -164,6 +175,7 @@ fun UpdateVoterScreen(navController: NavController,voterId:String){
                     fullname,
                     idnumber,
                     nationality,
+                    pollingstation,
                     phonenumber,
                     age,
                     context,

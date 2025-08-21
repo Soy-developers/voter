@@ -46,6 +46,8 @@ fun VoterListScreen(navController: NavController){
     val voterViewModel:VoterViewModel = viewModel()
     val voters = voterViewModel.voters
     val context = LocalContext.current
+
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -135,6 +137,7 @@ fun  VoterCard(voter1: Voter1,
                 Text(text = voter1.fullname ?: "No name", style = MaterialTheme.typography.titleMedium)
                 Text(text = "IDNUMBER: ${voter1.idnumber}", style = MaterialTheme.typography.bodySmall )
                 Text(text = "AGE: ${voter1.age}", style = MaterialTheme.typography.bodySmall )
+                Text(text = "POLLINGSTATION: ${voter1.pollingstation}", style = MaterialTheme.typography.bodySmall )
 
             }
         }

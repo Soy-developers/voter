@@ -4,6 +4,7 @@ import android.content.Context
 import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.navigation.NavController
+import com.example.voterapp.models.Voter1
 import com.example.voterapp.models.VoterModel
 import com.example.voterapp.navigation.ROUTE_DASHBOARD
 import com.example.voterapp.navigation.ROUTE_LOGIN
@@ -73,7 +74,8 @@ class AuthViewModel:ViewModel() {
         identifier: String,
         password: String,
         navController: NavController,
-        context: Context
+        context: Context,
+        voterViewModel:VoterViewModel
     ) {
         if (identifier.isBlank() || (password.isBlank())
         ) {
@@ -85,44 +87,106 @@ class AuthViewModel:ViewModel() {
             auth.signInWithEmailAndPassword(identifier, password).addOnCompleteListener { task ->
                 if (task.isSuccessful) {
                     Toast.makeText(context, "Login successful", Toast.LENGTH_LONG).show()
-                    navController.navigate(ROUTE_DASHBOARD) {
-                        popUpTo(id = 0)
+                    val UserId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
+                    val voterRef = FirebaseDatabase.getInstance().getReference("Voter1")
+
+                    voterRef.get().addOnSuccessListener { snapshot ->
+                        for (child in snapshot.children) {
+                            val voter = child.getValue(Voter1::class.java)
+                            if (voter != null && voter.email == identifier) {
+                                // ✅ Set the current voter ID
+                                voterViewModel.currentVoterId = voter.id
+                                // ✅ Refresh the current voter details
+                                voterViewModel.refreshCurrentVoter(context)
+                                break
+                            }
+                        }
+
+                        // ✅ Navigate only after we have voter data
+                        navController.navigate(ROUTE_DASHBOARD) {
+                            popUpTo(id = 0)
+                        }
+
+                    }.addOnFailureListener {
+                        Toast.makeText(context, "Failed to retrieve voter data", Toast.LENGTH_LONG).show()
                     }
+
+//                    navController.navigate(ROUTE_DASHBOARD) {
+//                        popUpTo(id = 0)
+//                    }
                 }
 
             }
 
         }else{
-            val dbRef = FirebaseDatabase.getInstance().getReference("Voter")
-            dbRef.get().addOnSuccessListener { dataSnapshot ->
-                var matchedEmail :String? =null
-                for (userSnapshot in dataSnapshot.children){
-                    val userPhone = userSnapshot.child("Phone number").getValue(String::class.java)
-                    val userEmail = userSnapshot.child("Email").getValue(String::class.java)
-                    if (userPhone ==identifier){
-                        matchedEmail = userEmail
+            val voterRef = FirebaseDatabase.getInstance().getReference("Voter1")
+
+            voterRef.get().addOnSuccessListener { snapshot ->
+                var matchedVoter: Voter1? = null
+
+                for (child in snapshot.children) {
+                    val voter = child.getValue(Voter1::class.java)
+                    if (voter != null && voter.phonenumber == identifier) {
+                        matchedVoter = voter
                         break
                     }
                 }
-                if (matchedEmail != null){
-                    auth.signInWithEmailAndPassword(matchedEmail,password)
-                        .addOnCompleteListener{
-                            task ->
-                            if (task.isSuccessful){
-                                Toast.makeText(context,"Login successful",Toast.LENGTH_LONG).show()
+
+                if (matchedVoter != null && matchedVoter.email != null) {
+                    auth.signInWithEmailAndPassword(matchedVoter.email!!, password)
+                        .addOnCompleteListener { task ->
+                            if (task.isSuccessful) {
+                                Toast.makeText(context, "Login successful", Toast.LENGTH_LONG).show()
+                                voterViewModel.currentVoterId = matchedVoter.id
+                                voterViewModel.refreshCurrentVoter(context)
                                 navController.navigate(ROUTE_DASHBOARD) {
                                     popUpTo(id = 0)
                                 }
-                            }else{
-                                Toast.makeText(context,"Login failed ${task.exception?.message}",Toast.LENGTH_LONG).show()
+                            } else {
+                                Toast.makeText(context, "Login failed ${task.exception?.message}", Toast.LENGTH_LONG).show()
                             }
                         }
-                }else{
-                    Toast.makeText(context,"No user found with this phone number",Toast.LENGTH_LONG).show()
+                } else {
+                    Toast.makeText(context, "No user found with this phone number", Toast.LENGTH_LONG).show()
                 }
-            }.addOnFailureListener{
-                Toast.makeText(context,"Database error:${it.message}",Toast.LENGTH_LONG).show()
+            }.addOnFailureListener {
+                Toast.makeText(context, "Database error: ${it.message}", Toast.LENGTH_LONG).show()
             }
+
+//            val dbRef = FirebaseDatabase.getInstance().getReference("Voter1")
+//            dbRef.get().addOnSuccessListener { dataSnapshot ->
+//                var matchedEmail :String? =null
+//                for (userSnapshot in dataSnapshot.children){
+//                    val userPhone = userSnapshot.child("Phone number").getValue(String::class.java)
+//                    val userEmail = userSnapshot.child("Email").getValue(String::class.java)
+//                    if (userPhone ==identifier){
+//                        matchedEmail = userEmail
+//                        break
+//                    }
+//                }
+//                if (matchedEmail != null){
+//                    auth.signInWithEmailAndPassword(matchedEmail,password)
+//                        .addOnCompleteListener{
+//                            task ->
+//                            if (task.isSuccessful){
+//
+//                                Toast.makeText(context,"Login successful",Toast.LENGTH_LONG).show()
+//                                voterViewModel.currentVoterId = FirebaseAuth.getInstance().currentUser?.uid
+//                                voterViewModel.refreshCurrentVoter(context)
+//
+//                                navController.navigate(ROUTE_DASHBOARD) {
+//                                    popUpTo(id = 0)
+//                                }
+//                            }else{
+//                                Toast.makeText(context,"Login failed ${task.exception?.message}",Toast.LENGTH_LONG).show()
+//                            }
+//                        }
+//                }else{
+//                    Toast.makeText(context,"No user found with this phone number",Toast.LENGTH_LONG).show()
+//                }
+//            }.addOnFailureListener{
+//                Toast.makeText(context,"Database error:${it.message}",Toast.LENGTH_LONG).show()
+//            }
         }
     }
 }

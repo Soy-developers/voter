@@ -1,5 +1,6 @@
 package com.example.voterapp.ui.theme.screens.voter
 
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -13,11 +14,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,6 +51,14 @@ import com.example.voterapp.data.VoterViewModel
 fun ServicesScreen(navController: NavController){
     val voterViewModel : VoterViewModel = viewModel()
     val context = LocalContext.current
+    var showDialog by remember { mutableStateOf(false) }
+    val currentPollingStation = voterViewModel.pollingStation
+    val voter = voterViewModel.currentVoter
+    var newPollingStation by remember { mutableStateOf(voter?.pollingstation?:"")}
+
+    LaunchedEffect(Unit) {
+        voterViewModel.refreshCurrentVoter(context)
+    }
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -73,7 +89,17 @@ fun ServicesScreen(navController: NavController){
 
             )}
         Spacer(modifier = Modifier.height(90.dp))
-        Button(onClick ={}, modifier = Modifier.fillMaxWidth()
+        Button(onClick ={
+            if (voter != null){
+//                place here every thing and the else at the very end
+                newPollingStation = voter.pollingstation ?: ""
+                showDialog = true
+            }else{
+                Toast.makeText(context,"Voter data not available",Toast.LENGTH_LONG).show()
+            }
+//            Toast.makeText(context,"Enter new polling station",Toast.LENGTH_LONG).show()
+//            showDialog = true
+        }, modifier = Modifier.fillMaxWidth()
             .height(60.dp),
             shape = RoundedCornerShape(15.dp),
             colors = ButtonDefaults.buttonColors(
@@ -92,6 +118,47 @@ fun ServicesScreen(navController: NavController){
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
                 )
+        }
+        if(showDialog){
+            AlertDialog(
+                onDismissRequest = { showDialog=false},
+                confirmButton = {
+                    Button(onClick = {
+                        voterViewModel.updatePollingStationForCurrentVoter(
+                            newStation = newPollingStation,
+                            context = context,
+                            onSuccess = {
+                                showDialog = false
+                                Toast.makeText(context, "Polling Station updated", Toast.LENGTH_LONG).show()
+                            },
+                            onError = {
+                                Toast.makeText(context, "Failed to update: ${it.message}", Toast.LENGTH_LONG).show()
+                            }
+                        )
+                    }) {
+                        Text("Save")
+                    }
+                },
+                dismissButton = {
+                    Button(onClick = {showDialog=false}) {
+                        Text("Cancel")
+                    }
+                },
+                title = {(Text("Change Polling Station"))},
+                text ={
+                    Column {
+                        Text(text = "Current: $currentPollingStation")
+                        Spacer(modifier = Modifier.height(8.dp))
+                        OutlinedTextField(
+                            value = newPollingStation,
+                            onValueChange = {newPollingStation=it},
+                            label = { Text("New Polling Station") },
+                            singleLine = true
+                        )
+                    }
+                },
+                shape = RoundedCornerShape(16.dp)
+            )
         }
         Spacer(modifier = Modifier.height(30.dp))
         Button(onClick ={},modifier = Modifier.fillMaxWidth()

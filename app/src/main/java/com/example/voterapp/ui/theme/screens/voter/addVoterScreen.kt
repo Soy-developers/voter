@@ -66,9 +66,11 @@ fun AddVoterScreen(navController: NavController){
     var fullname by remember { mutableStateOf("") }
     var idnumber by remember { mutableStateOf("") }
     var nationality by remember { mutableStateOf("") }
+    var pollingstation by remember { mutableStateOf("") }
     var selectedCountry by remember { mutableStateOf("Select a country") }
     var phonenumber by remember { mutableStateOf("") }
     var age by remember { mutableStateOf("") }
+    val email by remember { mutableStateOf("") }
     val imageUri = rememberSaveable() { mutableStateOf<Uri?>(null) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) {
             uri: Uri? -> uri?.let { imageUri.value=it }
@@ -115,9 +117,9 @@ fun AddVoterScreen(navController: NavController){
                     )
                 OutlinedTextField(value = idnumber,
                     onValueChange = {idnumber=it},
-                    label = { Text("Enter gender", ) },
+                    label = { Text("Enter ID number", ) },
                     textStyle = TextStyle(color = Color.Blue),
-                    placeholder = {Text("Please enter gender",)},
+                    placeholder = {Text("Please ID number",)},
                     leadingIcon = { Icon(Icons.Default.Person, contentDescription = "Person icon") },
                     modifier = Modifier.fillMaxWidth(0.8f),
 
@@ -130,6 +132,16 @@ fun AddVoterScreen(navController: NavController){
                     leadingIcon = { Icon(Icons.Default.LocationOn, contentDescription = "Location icon") },
                     modifier = Modifier.fillMaxWidth(0.8f),
                 )
+
+                OutlinedTextField(value = pollingstation,
+                    onValueChange = {pollingstation=it},
+                    label = { Text("Enter polling station", ) },
+                    textStyle = TextStyle(color = Color.Blue),
+                    placeholder = {Text("Please enter polling station",)},
+                    leadingIcon = { Icon(Icons.Default.LocationOn, contentDescription = "Location icon") },
+                    modifier = Modifier.fillMaxWidth(0.8f),
+                )
+
                 OutlinedTextField(value = phonenumber,
                     onValueChange = {phonenumber=it},
                     label = { Text("Enter phone number", ) },
@@ -159,8 +171,10 @@ fun AddVoterScreen(navController: NavController){
                             fullname,
                             idnumber,
                             nationality,
+                            pollingstation,
                             phonenumber,
                             age,
+                            email,
                             context,
                             navController
                         )

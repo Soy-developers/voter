@@ -50,6 +50,7 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.voterapp.R
 import com.example.voterapp.data.AuthViewModel
+import com.example.voterapp.data.VoterViewModel
 import com.example.voterapp.navigation.ROUTE_DASHBOARD
 import com.example.voterapp.navigation.ROUTE_LOGIN
 import com.example.voterapp.navigation.ROUTE_REGISTER
@@ -60,6 +61,7 @@ fun loginScreen(navController: NavController){
     var password by remember { mutableStateOf("") }
     var identifier by remember { mutableStateOf("") }
     val authViewModel: AuthViewModel = viewModel()
+    val voterViewModel : VoterViewModel = viewModel()
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -120,7 +122,7 @@ fun loginScreen(navController: NavController){
         Spacer(modifier = Modifier.height(10.dp))
         val context = LocalContext.current
         Button(onClick = {
-            authViewModel.loginWithIdentifier(identifier=identifier,password=password,navController=navController,context=context)
+            authViewModel.loginWithIdentifier(identifier=identifier,password=password,navController=navController,context=context, voterViewModel = voterViewModel)
         }, colors = ButtonDefaults.buttonColors(Color.LightGray),
             modifier = Modifier.fillMaxWidth())
         { Text(text = "LOGIN", color = Color.Blue)}

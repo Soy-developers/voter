@@ -3,7 +3,10 @@ package com.example.voterapp.data
 import android.content.Context
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavController
@@ -24,13 +27,19 @@ import java.io.InputStream
 class VoterViewModel: ViewModel () {
     val cloudinaryUrl = "https://api.cloudinary.com/v1_1/dg7gqtqhm/image/upload"
     val uploadPreset = "voterapp_images"
+    var pollingStation by mutableStateOf("")
+    var currentVoterId by mutableStateOf<String?>(null) // ID of selected voter
+    var currentVoter by mutableStateOf<Voter1?>(null) // Optional: full voter object
+
     fun uploadVoter(
         imageUri: Uri?,
         fullname: String,
         idnumber: String,
         nationality: String,
+        pollingstation: String,
         phonenumber: String,
         age: String,
+        email: String,
         context: Context,
         navController: NavController
     ) {
@@ -43,9 +52,11 @@ class VoterViewModel: ViewModel () {
                     "fullname" to fullname,
                     "idnumber" to idnumber,
                     "nationality" to nationality,
+                    "pollingstation" to pollingstation,
                     "phonenumber" to phonenumber,
                     "age" to age,
                     "imageUrl" to imageUrl,
+                    "email" to email,
                 )
                 ref.setValue(voterData).await()
                 withContext(Dispatchers.Main) {
@@ -114,6 +125,7 @@ private  fun uploadToCloudinary(context: Context, uri: Uri): String {
         fullname: String,
         idnumber: String,
         nationality: String,
+        pollingstation: String,
         phonenumber: String,
         age: String,
         context: Context,
@@ -127,6 +139,7 @@ private  fun uploadToCloudinary(context: Context, uri: Uri): String {
                     "fullname" to fullname,
                     "idnumber" to idnumber,
                     "nationality" to nationality,
+                    "pollingstation" to pollingstation,
                     "phonenumber" to phonenumber,
                     "age" to age,
                     "imageUrl" to imageUrl,
@@ -137,7 +150,7 @@ private  fun uploadToCloudinary(context: Context, uri: Uri): String {
                 ref.setValue(updatePatient).await()
                 fetchVoter1(context)
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(context, "Patient updated successfully", Toast.LENGTH_LONG)
+                    Toast.makeText(context, "Voter updated successfully", Toast.LENGTH_LONG)
                         .show()
                     navController.navigate(ROUTE_VIEW_VOTER)
                 }
@@ -148,4 +161,51 @@ private  fun uploadToCloudinary(context: Context, uri: Uri): String {
             }
         }
     }
+
+//    fun updatePollingStation(newStation:String){
+//        pollingStation = newStation
+//    }
+    fun updatePollingStationForCurrentVoter(
+        newStation: String,
+        context: Context,
+        onSuccess: () -> Unit,
+        onError: (Exception) -> Unit
+    ) {
+        val voterId = currentVoterId
+        if (voterId == null) {
+            Toast.makeText(context, "No voter selected", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val ref = FirebaseDatabase.getInstance().getReference("Voter1").child(voterId)
+
+        val updateMap = mapOf("pollingstation" to newStation)
+
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                ref.updateChildren(updateMap).await()
+                withContext(Dispatchers.Main) {
+                    currentVoter?.pollingstation = newStation // optional
+                    pollingStation = newStation // update local state too
+                    onSuccess()
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    onError(e)
+                }
+            }
+        }
+    }
+
+    fun refreshCurrentVoter(context: Context) {
+        val voterId = currentVoterId ?: return
+        val ref = FirebaseDatabase.getInstance().getReference("Voter1").child(voterId)
+        ref.get().addOnSuccessListener {
+            currentVoter = it.getValue(Voter1::class.java)
+        }.addOnFailureListener {
+            Toast.makeText(context, "Failed to refresh voter data", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+
 }
