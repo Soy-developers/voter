@@ -52,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -107,12 +108,22 @@ fun DashboardScreen(navController: NavController) {
 
 
     Scaffold (bottomBar = {
-        NavigationBar (containerColor = Color.Magenta){
+        NavigationBar (modifier = Modifier
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xAA66BB6A),
+                        Color(0xFF2E7D32)
+                    )
+                )
+            ),
+            containerColor = Color.Transparent,
+            tonalElevation = 0.dp){
             NavigationBarItem(
                 selected = selectedItem.value == 0,
                 onClick = {},
-                icon = { Icon(Icons.Filled.Share, contentDescription = "Share") },
-                label = { Text(text = "Share") },
+                icon = { Icon(Icons.Filled.Share, contentDescription = "Share", tint = Color.White) },
+                label = { Text(text = "Share", color = Color.White) },
                 alwaysShowLabel = true
             )
             NavigationBarItem(
@@ -123,8 +134,8 @@ fun DashboardScreen(navController: NavController) {
                     }
                     context.startActivity(intent)
                 },
-                icon = { Icon(Icons.Filled.Phone, contentDescription = "Phone") },
-                label = { Text(text = "Phone") },
+                icon = { Icon(Icons.Filled.Phone, contentDescription = "Phone", tint = Color.White) },
+                label = { Text(text = "Phone", color = Color.White) },
                 alwaysShowLabel = true
             )
             NavigationBarItem(
@@ -137,8 +148,8 @@ fun DashboardScreen(navController: NavController) {
                     }
                     context.startActivity(intent)
                 },
-                icon = { Icon(Icons.Filled.Email, contentDescription = "Email") },
-                label = { Text(text = "Email") },
+                icon = { Icon(Icons.Filled.Email, contentDescription = "Email", tint = Color.White) },
+                label = { Text(text = "Email", color = Color.White) },
                 alwaysShowLabel = true
             )
 
@@ -162,18 +173,18 @@ fun DashboardScreen(navController: NavController) {
 
         Column (modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally){
-            TopAppBar(title = { Text(text = "Voters Dashboard") },
+            TopAppBar(title = { Text(text = "Voters Dashboard", color = Color.White) },
                 navigationIcon = {
                     IconButton(onClick = {}) {
-                        Icon(Icons.Filled.Menu, contentDescription = "Menu")
+                        Icon(Icons.Filled.Menu, contentDescription = "Menu", tint = Color.White)
                     }
                 },
                 actions = {
                     IconButton(onClick = {}) {
-                        Icon(Icons.Filled.Search, contentDescription = "Search")
+                        Icon(Icons.Filled.Search, contentDescription = "Search", tint = Color.White)
                     }
                     IconButton(onClick = {}) {
-                        Icon(Icons.Filled.Person, contentDescription = "Person")
+                        Icon(Icons.Filled.Person, contentDescription = "Person", tint = Color.White)
                     }
                     IconButton(onClick = {
                         showLogoutDialog = true
@@ -183,14 +194,14 @@ fun DashboardScreen(navController: NavController) {
 //                        }}
 
                     }) {
-                        Icon(Icons.Filled.AccountCircle, contentDescription = "Log out")
+                        Icon(Icons.Filled.AccountCircle, contentDescription = "Log out", tint = Color.White)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Magenta,
-                    titleContentColor = Color.DarkGray,
-                    navigationIconContentColor = Color.DarkGray,
-                    actionIconContentColor = Color.DarkGray
+                    containerColor = Color.Transparent,
+                    titleContentColor = Color.White,
+                    navigationIconContentColor = Color.White,
+                    actionIconContentColor = Color.White
                 )
             )
             Column (modifier = Modifier.fillMaxWidth(),
@@ -243,7 +254,7 @@ fun DashboardScreen(navController: NavController) {
                                     contentAlignment = Alignment.Center,
 
 
-                                    ){ Image(painter = painterResource(id = com.example.voterapp.R.drawable.pexels),
+                                    ){ Image(painter = painterResource(id = com.example.voterapp.R.drawable.vote),
                                     contentDescription = "Background image",
                                     contentScale = ContentScale.FillBounds,
                                         modifier = Modifier.clip(RoundedCornerShape(10.dp))
@@ -289,7 +300,7 @@ fun DashboardScreen(navController: NavController) {
                                         .height(100.dp),
                                     contentAlignment = Alignment.Center
                                 ){
-                                    Image(painter = painterResource(id = com.example.voterapp.R.drawable.pexels),
+                                    Image(painter = painterResource(id = com.example.voterapp.R.drawable.viewvoter),
                                         contentDescription = "Background image",
                                         contentScale = ContentScale.FillBounds,
                                         modifier = Modifier.clip(RoundedCornerShape(10.dp))
@@ -338,7 +349,7 @@ fun DashboardScreen(navController: NavController) {
                                         .height(100.dp),
                                     contentAlignment = Alignment.Center,
 
-                                    ){ Image(painter = painterResource(id = com.example.voterapp.R.drawable.pexels),
+                                    ){ Image(painter = painterResource(id = com.example.voterapp.R.drawable.services),
                                     contentDescription = "Background image",
                                     contentScale = ContentScale.FillBounds,
                                     modifier = Modifier.clip(RoundedCornerShape(10.dp))
@@ -380,7 +391,7 @@ fun DashboardScreen(navController: NavController) {
                                         .height(100.dp),
                                     contentAlignment = Alignment.Center,
 
-                                    ){ Image(painter = painterResource(id = com.example.voterapp.R.drawable.pexels),
+                                    ){ Image(painter = painterResource(id = com.example.voterapp.R.drawable.companies),
                                     contentDescription = "Background image",
                                     contentScale = ContentScale.FillBounds,
                                     modifier = Modifier.clip(RoundedCornerShape(10.dp))
@@ -407,7 +418,6 @@ fun DashboardScreen(navController: NavController) {
 
             }
         }
-
 
 
 

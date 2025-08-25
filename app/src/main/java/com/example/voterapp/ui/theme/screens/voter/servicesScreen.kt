@@ -18,6 +18,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,13 +53,72 @@ fun ServicesScreen(navController: NavController){
     val voterViewModel : VoterViewModel = viewModel()
     val context = LocalContext.current
     var showDialog by remember { mutableStateOf(false) }
-    val currentPollingStation = voterViewModel.pollingStation
-    val voter = voterViewModel.currentVoter
-    var newPollingStation by remember { mutableStateOf(voter?.pollingstation?:"")}
+    var isLoadingVoter by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
-        voterViewModel.refreshCurrentVoter(context)
+    val currentPollingStation = voterViewModel.pollingStation
+    val voter = voterViewModel.currentVoter.value
+//    val voter by voterViewModel.currentVoter
+//    val voterState = voterViewModel.currentVoter.value
+//    val voter = voterState.value
+
+
+
+//    var newPollingStation by remember { mutableStateOf(voter?.pollingstation?:"")}
+
+    var newPollingStation by remember { mutableStateOf("") }
+
+    LaunchedEffect(showDialog, voter) {
+//        if (showDialog){
+//        isLoadingVoter = true
+//        voterViewModel.refreshCurrentVoter(
+//            context = context,
+//            onComplete = {
+//                isLoadingVoter = false
+//                voterViewModel.currentVoter.value?.pollingstation?.let {
+//                    newPollingStation=it
+//                }
+////                showDialog = true
+//
+//            }
+//        )
+////        if (showDialog && voter != null) {
+////            newPollingStation = voter.pollingstation ?: ""
+////        }
+//    }
     }
+
+
+
+//    LaunchedEffect(Unit) {
+//        voterViewModel.refreshCurrentVoter(context)
+//    }
+//    if (voter == null){
+//        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center){
+//            Column (horizontalAlignment = Alignment.CenterHorizontally,
+//            ){
+//               CircularProgressIndicator()
+//                Spacer(modifier = Modifier.height(8.dp))
+//                Text("Loading voter data")
+//            }
+//        }
+//        return
+//    }
+
+    if (isLoadingVoter) {
+        AlertDialog(
+            onDismissRequest = {  },
+            confirmButton = {},
+            title = { Text("Loading") },
+            text = {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    CircularProgressIndicator()
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("Fetching voter info...")
+                }
+            }
+        )
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -90,13 +150,33 @@ fun ServicesScreen(navController: NavController){
             )}
         Spacer(modifier = Modifier.height(90.dp))
         Button(onClick ={
-            if (voter != null){
+
+                    isLoadingVoter = true
+                    voterViewModel.refreshCurrentVoter(
+                        context = context,
+                        onComplete = {
+                            isLoadingVoter = false
+                            showDialog = true
+                        }
+                    )
+
+
+
+//            if (showDialog && voter != null) {
+//                newPollingStation = voter.pollingstation ?: ""
+//            }
+
+//            if (voter != null){
 //                place here every thing and the else at the very end
-                newPollingStation = voter.pollingstation ?: ""
-                showDialog = true
-            }else{
-                Toast.makeText(context,"Voter data not available",Toast.LENGTH_LONG).show()
-            }
+//                newPollingStation = voter.pollingstation ?: ""
+//                showDialog = true
+
+//            }else {
+//                Toast.makeText(context, "Voter data not available", Toast.LENGTH_LONG).show()
+
+
+//            }
+
 //            Toast.makeText(context,"Enter new polling station",Toast.LENGTH_LONG).show()
 //            showDialog = true
         }, modifier = Modifier.fillMaxWidth()
@@ -161,7 +241,25 @@ fun ServicesScreen(navController: NavController){
             )
         }
         Spacer(modifier = Modifier.height(30.dp))
-        Button(onClick ={},modifier = Modifier.fillMaxWidth()
+        Button(onClick ={
+                isLoadingVoter = true
+            Toast.makeText(context, "Voter ID: ${voterViewModel.currentVoterId}", Toast.LENGTH_SHORT).show()
+
+            voterViewModel.refreshCurrentVoter(
+                    context = context,
+                    onComplete = {
+                        isLoadingVoter = false
+                        val currentVoter = voterViewModel.currentVoter.value
+                        if (currentVoter != null) {
+                            Toast.makeText(context, "You are a registered voter", Toast.LENGTH_LONG).show()
+                        } else {
+                            Toast.makeText(context, "You are not a registered voter", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                )
+
+
+        },modifier = Modifier.fillMaxWidth()
             .height(60.dp),
             shape = RoundedCornerShape(15.dp),
             colors = ButtonDefaults.buttonColors(
