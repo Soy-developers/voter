@@ -34,8 +34,11 @@ class VoterViewModel: ViewModel () {
 //    var currentVoter by mutableStateOf<Voter1?>(null) // Optional: full voter object
 private val _currentVoter = mutableStateOf<Voter1?>(null)
     val currentVoter: androidx.compose.runtime.State<Voter1?> = _currentVoter
+    // Logged in Firebase user UID (not voterId)
+    val loggedInUserId: String? = FirebaseAuth.getInstance().currentUser?.uid
 
-//    fun uploadVoter(
+
+    //    fun uploadVoter(
 //        imageUri: Uri?,
 //        fullname: String,
 //        idnumber: String,
@@ -263,40 +266,80 @@ private  fun uploadToCloudinary(context: Context, uri: Uri): String {
         }
     }
 
-//    fun updatePollingStation(newStation:String){
-//        pollingStation = newStation
-//    }
-    fun updatePollingStationForCurrentVoter(
-        newStation: String,
-        context: Context,
-        onSuccess: () -> Unit,
-        onError: (Exception) -> Unit
-    ) {
-        val voterId = currentVoterId
-        if (voterId == null) {
-            Toast.makeText(context, "No voter selected", Toast.LENGTH_SHORT).show()
-            return
-        }
+//
+fun updatePollingStationForCurrentVoter(
+    newStation: String,
+    context: Context,
+    onSuccess: () -> Unit = {},
+    onError: (Exception) -> Unit = {}
+) {
+    val voterId = currentVoterId
+    if (voterId.isNullOrEmpty()) {
+        Toast.makeText(context, "No voter identified", Toast.LENGTH_SHORT).show()
+        onError(Exception("No voter identified"))
+        return
+    }
 
-        val ref = FirebaseDatabase.getInstance().getReference("Voter1").child(voterId)
+    val ref = FirebaseDatabase.getInstance().getReference("Voter1").child(voterId)
 
-        val updateMap = mapOf("pollingstation" to newStation)
+    viewModelScope.launch(Dispatchers.IO) {
+        try {
+            // ✅ Update Firebase
+            ref.child("pollingstation").setValue(newStation).await()
 
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                ref.updateChildren(updateMap).await()
-                withContext(Dispatchers.Main) {
-//                    currentVoter?.pollingstation = newStation // optional
-                    pollingStation = newStation // update local state too
-                    onSuccess()
-                }
-            } catch (e: Exception) {
-                withContext(Dispatchers.Main) {
-                    onError(e)
-                }
+            // ✅ Refresh voter after successful update
+            withContext(Dispatchers.Main) {
+                refreshCurrentVoter(
+                    context = context,
+                    onComplete = {
+                        Toast.makeText(context, "Polling station updated", Toast.LENGTH_SHORT).show()
+                        onSuccess()
+                    }
+                )
+            }
+        } catch (e: Exception) {
+            withContext(Dispatchers.Main) {
+                Toast.makeText(context, "Failed to update polling station", Toast.LENGTH_SHORT).show()
+                onError(e)
             }
         }
     }
+}
+
+
+
+
+//    fun updatePollingStationForCurrentVoter(
+//        newStation: String,
+//        context: Context,
+//        onSuccess: () -> Unit,
+//        onError: (Exception) -> Unit
+//    ) {
+//        val voterId = currentVoterId
+//        if (voterId == null) {
+//            Toast.makeText(context, "No voter selected", Toast.LENGTH_SHORT).show()
+//            return
+//        }
+//
+//        val ref = FirebaseDatabase.getInstance().getReference("Voter1").child(voterId)
+//
+//        val updateMap = mapOf("pollingstation" to newStation)
+//
+//        viewModelScope.launch(Dispatchers.IO) {
+//            try {
+//                ref.updateChildren(updateMap).await()
+//                withContext(Dispatchers.Main) {
+////                    currentVoter?.pollingstation = newStation // optional
+//                    pollingStation = newStation // update local state too
+//                    onSuccess()
+//                }
+//            } catch (e: Exception) {
+//                withContext(Dispatchers.Main) {
+//                    onError(e)
+//                }
+//            }
+//        }
+//    }
 
 
 
@@ -411,6 +454,9 @@ private  fun uploadToCloudinary(context: Context, uri: Uri): String {
         }
     }
 
+    fun isCurrentUserVoter(voterId: String): Boolean {
+        return voterId == currentVoterId
+    }
 
 
 

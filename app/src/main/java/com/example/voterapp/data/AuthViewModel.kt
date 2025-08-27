@@ -59,6 +59,10 @@ class AuthViewModel:ViewModel() {
         val dbRef = FirebaseDatabase.getInstance().getReference("Voter/${voter.voterId}")
         dbRef.setValue(voter).addOnCompleteListener { task ->
             if (task.isSuccessful) {
+                FirebaseDatabase.getInstance().getReference("UserVoterMap")
+                    .child(voter.voterId)
+                    .setValue(voter.voterId)
+
                 Toast.makeText(context, "User Registered successfully", Toast.LENGTH_LONG).show()
                 navController.navigate(ROUTE_LOGIN) {
                     popUpTo(id = 0)

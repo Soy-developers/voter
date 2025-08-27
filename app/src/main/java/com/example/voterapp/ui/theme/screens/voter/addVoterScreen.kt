@@ -164,8 +164,20 @@ fun AddVoterScreen(navController: NavController){
 
 
 
-                Row (modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween){
-                    Button(onClick = {navController.popBackStack()} ) { Text(text = "Go back") }
+                Row (modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween){
+                    Button(onClick = {navController.popBackStack()},
+                        modifier = Modifier.weight(1f)
+                            .height(50.dp).padding(end=8.dp),
+                        shape = CircleShape,
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF9E9E9E),
+                            contentColor = Color.White
+                        ),
+                        elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(
+                            defaultElevation = 6.dp
+                        )
+                        ) { Text(text = "Go back", modifier = Modifier.padding(6.dp)) }
                     Button(onClick ={
                         voterViewModel.uploadVoter(imageUri.value,
                             fullname,
@@ -178,7 +190,16 @@ fun AddVoterScreen(navController: NavController){
                             context,
                             navController
                         )
-                    } ) {Text(text = "Save") }
+                    }, modifier = Modifier.weight(1f)
+                        .height(50.dp).padding(end=8.dp),
+                        shape = CircleShape,
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF2E7D32),
+                            contentColor = Color.White
+                        ),
+                        elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(
+                            defaultElevation = 6.dp
+                        ) ) {Text(text = "Save", modifier = Modifier.padding(start = 6.dp)) }
                 }}
         }
 

@@ -78,18 +78,18 @@ fun registerScreen (navController: NavController){
         fontSize = 40.sp,
         fontFamily = FontFamily.SansSerif,
         fontStyle = FontStyle.Normal,
-        color = Color.Blue,
+        color = Color.White,
         textAlign = TextAlign.Center,
         modifier = Modifier
             .fillMaxWidth()
 //          .background(Color.LightGray)
             .padding(5.dp))
         Spacer(modifier = Modifier.height(20.dp))
-        Image(painter = painterResource(id = R.drawable.logo),
-            contentDescription = "Image logo",
-            modifier = Modifier.fillMaxWidth().height(80.dp),
-            contentScale = ContentScale.Fit
-        )
+//        Image(painter = painterResource(id = R.drawable.logo),
+//            contentDescription = "Image logo",
+//            modifier = Modifier.fillMaxWidth().height(80.dp),
+//            contentScale = ContentScale.Fit
+//        )
 
         OutlinedTextField(value = fullname,
             onValueChange = {fullname=it},

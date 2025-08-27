@@ -68,6 +68,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.voterapp.data.VoterViewModel
+import com.example.voterapp.navigation.ROUTE_COMPANIES
 //import com.example.voterapp.navigation.ROUTE_ADDPATIENT
 import com.example.voterapp.navigation.ROUTE_LOGIN
 import com.example.voterapp.navigation.ROUTE_SERVICES
@@ -374,7 +375,7 @@ fun DashboardScreen(navController: NavController) {
                             .height(130.dp)
                             .clickable {
                                 navController.navigate(
-                                    ROUTE_VIEW_VOTER
+                                    ROUTE_COMPANIES
                                 )
                             },
                         shape = RoundedCornerShape(10.dp),

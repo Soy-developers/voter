@@ -138,7 +138,7 @@ fun ServicesScreen(navController: NavController){
         horizontalAlignment = Alignment.CenterHorizontally) {
         Card(shape = CircleShape,
             modifier = Modifier.padding(10.dp).size(200.dp)) {
-            Image(painter = painterResource(id = R.drawable.pexels),
+            Image(painter = painterResource(id = R.drawable.chat),
                 contentDescription = "Image logo",
                 modifier = Modifier.fillMaxSize()
                     .height(0.dp)
@@ -215,7 +215,9 @@ fun ServicesScreen(navController: NavController){
                                 Toast.makeText(context, "Failed to update: ${it.message}", Toast.LENGTH_LONG).show()
                             }
                         )
-                    }) {
+                    },
+                        enabled = newPollingStation.isNotBlank() && newPollingStation != currentPollingStation
+                        ) {
                         Text("Save")
                     }
                 },
@@ -280,27 +282,27 @@ fun ServicesScreen(navController: NavController){
 
                 )
         }
-        Spacer(modifier = Modifier.height(30.dp))
-        Button(onClick ={},modifier = Modifier.fillMaxWidth()
-            .height(60.dp),
-            shape = RoundedCornerShape(15.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFFA5D6A7), // Soft green
-                contentColor = Color.Black
-            )
-            ,
-            elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp)
-
-        )   {
-            Text(text = "Change polling station",
-                fontSize = 30.sp,
-                fontFamily = FontFamily.SansSerif,
-                fontStyle = FontStyle.Normal,
-                color = Color.Black,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-                )
-        }
+//        Spacer(modifier = Modifier.height(30.dp))
+//        Button(onClick ={},modifier = Modifier.fillMaxWidth()
+//            .height(60.dp),
+//            shape = RoundedCornerShape(15.dp),
+//            colors = ButtonDefaults.buttonColors(
+//                containerColor = Color(0xFFA5D6A7), // Soft green
+//                contentColor = Color.Black
+//            )
+//            ,
+//            elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp)
+//
+//        )   {
+//            Text(text = "Change polling station",
+//                fontSize = 30.sp,
+//                fontFamily = FontFamily.SansSerif,
+//                fontStyle = FontStyle.Normal,
+//                color = Color.Black,
+//                textAlign = TextAlign.Center,
+//                modifier = Modifier.fillMaxWidth()
+//                )
+//        }
 
     }
 }

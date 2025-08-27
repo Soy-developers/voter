@@ -82,7 +82,7 @@ fun loginScreen(navController: NavController){
         fontSize = 40.sp,
         fontFamily = FontFamily.SansSerif,
         fontStyle = FontStyle.Normal,
-        color = Color.Green,
+        color = Color.White,
         textAlign = TextAlign.Center,
         modifier = Modifier
             .fillMaxWidth()
@@ -93,7 +93,7 @@ fun loginScreen(navController: NavController){
 
         Card(shape = CircleShape,
             modifier = Modifier.padding(10.dp).size(100.dp)) {
-      Image(painter = painterResource(id = R.drawable.logo),
+      Image(painter = painterResource(id = R.drawable.chat),
             contentDescription = "Image logo",
             modifier = Modifier.fillMaxWidth().height(80.dp),
             contentScale = ContentScale.Fit
@@ -122,10 +122,11 @@ fun loginScreen(navController: NavController){
         Spacer(modifier = Modifier.height(10.dp))
         val context = LocalContext.current
         Button(onClick = {
-            authViewModel.loginWithIdentifier(identifier=identifier,password=password,navController=navController,context=context, voterViewModel = voterViewModel)
+            authViewModel.loginWithIdentifier(identifier=identifier,password=password
+                ,navController=navController,context=context, voterViewModel = voterViewModel)
         }, colors = ButtonDefaults.buttonColors(Color.LightGray),
             modifier = Modifier.fillMaxWidth())
-        { Text(text = "LOGIN", color = Color.Blue)}
+        { Text(text = "LOGIN", color = Color.Black)}
         Text(text = "If not registered,Register here",
             modifier = Modifier.clickable { navController.navigate(ROUTE_REGISTER) },)
 
